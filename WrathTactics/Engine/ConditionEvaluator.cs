@@ -31,6 +31,7 @@ namespace WrathTactics.Engine {
         // (matches HpPercent/AC shape). A stray access outside an active Evaluate
         // reads null and falls through to float.NaN → condition returns false.
         static ActionDef CurrentAction;
+        static string CurrentRuleId;
         static UnitEntityData CurrentOwner;
         // Per-(attacker, enemy) attack-bonus cache for one evaluation pass over the party. AB is
         // computed with RuleCalculateAttackBonus against the enemy (shoot-into-melee,
@@ -59,6 +60,7 @@ namespace WrathTactics.Engine {
                 return true;
 
             CurrentAction = rule.Action;
+            CurrentRuleId = rule.Id;
             CurrentOwner = owner;
             BeginOptionPass();
             try {
@@ -70,6 +72,7 @@ namespace WrathTactics.Engine {
             } finally {
                 EndOptionPass();
                 CurrentAction = null;
+                CurrentRuleId = null;
                 CurrentOwner = null;
                 CurrentPartyMaxLevel = -1;
                 ResetPartyMedian();
