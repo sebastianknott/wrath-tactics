@@ -6,6 +6,7 @@ using Kingmaker.Enums;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UnitLogic;
 using Kingmaker.Utility;
+using UnityEngine;
 using WrathTactics.Logging;
 using WrathTactics.Models;
 
@@ -51,6 +52,7 @@ namespace WrathTactics.Engine {
 
             var rejected = new List<string>();
             var stats = ReadTargetStats(target);
+            var enemyPositions = EnemyPositions(owner);
             var targetBuffs = TargetBuffGuids(target);
             var candidates = new List<Scored>();
             foreach (var option in options) {
@@ -61,9 +63,11 @@ namespace WrathTactics.Engine {
                 }
                 int cl = CasterLevelOf(owner, option);
                 var scored = new Scored { Option = option };
-                scored.Choice = new DebuffChoice { Option = option, Hits = 1, PFail = 1f, PSr = 1f };
+                int hits = HitsOf(option, target, enemyPositions);
+                scored.Choice = new DebuffChoice { Option = option, Hits = hits, PFail = 1f, PSr = 1f };
                 scored.Score = new DebuffMath.DebuffScore {
-                    Ev = UpperBound(owner, option, group, cl, stats),
+                    // The bound must include the hit count: an area option with many hits outranks its single value.
+                    Ev = UpperBound(owner, option, group, cl, stats) * hits,
                     EndsOnDamage = EndsOnDamageIn(option, group),
                     Tier = TierIn(option, group),
                     SpellLevel = option.SpellLevel,
@@ -86,7 +90,7 @@ namespace WrathTactics.Engine {
 
             var ch = best.Choice;
             Log.Engine.Debug($"DebuffGroup {group} {owner.CharacterName} -> {target.CharacterName}: picked '{best.Option.Name}' [{best.Option.Kind}] "
-                + $"EV={ch.Ev:F2} (effect {ch.Magnitude:F1}, pSave {ch.PFail:F2}, pSR {ch.PSr:F2}, hits {ch.Hits})"
+                + $"EV={ch.Ev:F2} (effect {ch.Magnitude:F1}, pSave {ch.PFail:F2}, pSR {ch.PSr:F2}, hits {ch.Hits} within {ch.Option.Profile.RadiusMeters:F1} m)"
                 + (rejected.Count > 0 ? "; rejected: " + string.Join(", ", rejected) : "")
                 + (pruned > 0 ? $"; {pruned} pruned" : ""));
             return ch;
@@ -96,11 +100,12 @@ namespace WrathTactics.Engine {
         /// Every usable option of the group against this target with its measured numbers, best first (same order
         /// as FindBestDebuff's pick). Unlike FindBestDebuff nothing is pruned: a GroupOption condition row may
         /// accept an option the plain ranking would have skipped. Options rejected by the cheap checks or found
-        /// immune are absent. Used by the condition bundle (WTW-30 phase b); the caller enumerates the options
-        /// once per evaluation and hands them in.
+        /// immune are absent. Used by the condition bundle (WTW-30 phase b); the caller enumerates the options and
+        /// the enemy positions once per evaluation and hands them in.
         /// </summary>
         internal static List<DebuffChoice> RankDebuffOptions(UnitEntityData owner, UnitEntityData target,
-                                                             DebuffGroup group, List<DebuffOption> options) {
+                                                             DebuffGroup group, List<DebuffOption> options,
+                                                             List<Vector3> enemyPositions) {
             var result = new List<DebuffChoice>();
             if (group == DebuffGroup.None || target == null) return result;
 
@@ -115,7 +120,7 @@ namespace WrathTactics.Engine {
                     continue;
                 }
                 var c = new Scored { Option = option };
-                c.Choice = new DebuffChoice { Option = option, Hits = 1, PFail = 1f, PSr = 1f };
+                c.Choice = new DebuffChoice { Option = option, Hits = HitsOf(option, target, enemyPositions), PFail = 1f, PSr = 1f };
                 c.Score = new DebuffMath.DebuffScore {
                     EndsOnDamage = EndsOnDamageIn(option, group),
                     Tier = TierIn(option, group),
@@ -128,6 +133,15 @@ namespace WrathTactics.Engine {
             var byScore = Comparer<Scored>.Create((a, b) => DebuffMath.Compare(a.Score, b.Score, group));
             foreach (var c in scored.OrderBy(c => c, byScore)) result.Add(c.Choice);
             return result;
+        }
+
+        internal static List<Vector3> EnemyPositions(UnitEntityData owner) {
+            return TargetResolver.VisibleEnemies(owner).Select(e => e.Position).ToList();
+        }
+
+        // Enemies the option hits when cast at the target; area options count the enemies around the target.
+        static int HitsOf(DebuffOption option, UnitEntityData target, List<Vector3> enemyPositions) {
+            return DebuffMath.HitsFor(option.Profile.Area, option.Profile.RadiusMeters, enemyPositions, target.Position);
         }
 
         // Exact blueprint GUIDs of the buffs on the target, built once per search (not once per option).

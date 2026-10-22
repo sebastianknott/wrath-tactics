@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 using Kingmaker.EntitySystem.Entities;
 using WrathTactics.Logging;
 using WrathTactics.Models;
@@ -19,6 +20,7 @@ namespace WrathTactics.Engine {
         // Per-pass cache: the option list of one group and the enemy positions do not change between enemies.
         static DebuffGroup s_passGroup;
         static List<DebuffOption> s_passOptions;
+        static List<Vector3> s_passPositions;
 
         /// <summary>The option that satisfied the GroupOption rows for <see cref="LastMatchedEnemy"/>, if any.</summary>
         internal static DebuffChoice? LastMatchedChoice =>
@@ -39,6 +41,7 @@ namespace WrathTactics.Engine {
             s_optionEnforceCap = true;
             s_passGroup = DebuffGroup.None;
             s_passOptions = null;
+            s_passPositions = null;
         }
 
         // End of Evaluate(): a pass that evaluated the bundle without being cut short has seen every enemy, so the
@@ -89,12 +92,13 @@ namespace WrathTactics.Engine {
             if (s_passOptions == null || s_passGroup != bundle.Group) {
                 s_passGroup = bundle.Group;
                 s_passOptions = DebuffOptionEnumerator.Enumerate(CurrentOwner, bundle.Group, CurrentAction.Sources);
+                s_passPositions = ActionValidator.EnemyPositions(CurrentOwner);
             }
-            var ranked = ActionValidator.RankDebuffOptions(CurrentOwner, enemy, bundle.Group, s_passOptions);
+            var ranked = ActionValidator.RankDebuffOptions(CurrentOwner, enemy, bundle.Group, s_passOptions, s_passPositions);
             // Budget counts every option looked at, rejected ones included (their checks cost too).
             s_optionPairs += s_passOptions.Count > 0 ? s_passOptions.Count : 1;
             foreach (var choice in ranked) {
-                var values = new OptionValues { Dcms = choice.Dcms, Srm = choice.Srm, Effect = choice.Magnitude, Kind = choice.Option.Kind };
+                var values = new OptionValues { Dcms = choice.Dcms, Srm = choice.Srm, Effect = choice.Magnitude, Hits = choice.Hits, Kind = choice.Option.Kind };
                 if (!OptionBundling.AllRowsMatch(bundle.Rows, values)) continue;
                 s_optionByEnemy[enemy] = choice;
                 Log.Engine.Trace($"GroupOption {bundle.Group}: '{choice.Option.Name}' [{choice.Option.Kind}] satisfies all rows for {enemy.CharacterName}");
