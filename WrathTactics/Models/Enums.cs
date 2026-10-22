@@ -21,7 +21,8 @@ namespace WrathTactics.Models {
         EnemyHighestHD,      // the single enemy with highest HD
         EnemyLowestHD,       // the single enemy with lowest HD
         AllyByName,          // a specific ally pinned by UniqueId stored in Condition.Value2
-        EnemyNearest         // the single enemy closest to the rule owner
+        EnemyNearest,        // the single enemy closest to the rule owner
+        GroupOption          // 22: a debuff option of the effect group named in Value2 (WTW-30); rows bind to ONE option
     }
 
     public enum ConditionProperty {
@@ -67,7 +68,9 @@ namespace WrathTactics.Models {
         ImmuneToCondition,        // Value = HasCondition key (Prone/Stunned/…) — UnitState.HasConditionImmunity, the engine's own knockdown gate (UnitHelper.CanBeKnockedOff); =/!=
         IsFlying,                 // Yes/No — UnitState.Features.Flying (Airborne subtype, wings, Ghost Wind); flyers are immune to Ground-descriptor spells (Grease, Web, Spike Growth) without a Prone immunity
         SpellResistMargin,        // numeric — caster level + penetration bonuses − target spell resistance for the rule's own [Then] spell; Enemy-scope; +99 = no SR check / no SR, −99 = immune
-        EnemyHDMinusPartyMedian   // numeric — enemyEffectiveHD − median effective level of the active party (mean of the two middle levels when the count is even) — Enemy-scope only; EnemyHDMinusPartyLevel keeps the maximum
+        EnemyHDMinusPartyMedian,  // numeric — enemyEffectiveHD − median effective level of the active party (mean of the two middle levels when the count is even) — Enemy-scope only; EnemyHDMinusPartyLevel keeps the maximum
+        OptionEffect,             // numeric — magnitude of the GroupOption's effect (stat penalty points, or expected lock rounds for Incapacitated); GroupOption only
+        OptionSource              // value-list — DebuffSourceKind name of the GroupOption (Spell/ClassAbility/…); =/!=; GroupOption only
     }
 
     public enum ConditionOperator {
