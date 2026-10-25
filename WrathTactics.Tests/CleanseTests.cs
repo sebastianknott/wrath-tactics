@@ -1,3 +1,4 @@
+using Newtonsoft.Json;
 using System.Linq;
 using Kingmaker.Blueprints.Classes.Spells;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
@@ -253,6 +254,24 @@ namespace WrathTactics.Tests {
         }
 
         [Fact]
+        public void HasAffliction_on_a_cleanse_rule_only_sees_kinds_the_action_cures() {
+            var cleanse = new ActionDef { Type = ActionType.RemoveCondition, CleanseKinds = AfflictionKinds.Paralysis | AfflictionKinds.Curse };
+            // Staggered-only ally: the rule cannot cure it, so "Any" must not pick it as ConditionTarget.
+            Assert.False(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered, "Any", ConditionOperator.Equal, cleanse));
+            Assert.False(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered, "Staggered", ConditionOperator.Equal, cleanse));
+            Assert.True(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered | AfflictionKinds.Curse, "Any", ConditionOperator.Equal, cleanse));
+            // NotEqual keeps the full mask: "ally carries none of X" must not turn true because the action ignores X.
+            Assert.False(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered, "Any", ConditionOperator.NotEqual, cleanse));
+        }
+
+        [Fact]
+        public void HasAffliction_outside_a_cleanse_rule_is_unchanged() {
+            var cast = new ActionDef { Type = ActionType.CastSpell, CleanseKinds = AfflictionKinds.Curse };
+            Assert.True(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered, "Any", ConditionOperator.Equal, cast));
+            Assert.True(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered, "Any", ConditionOperator.Equal, null));
+        }
+
+        [Fact]
         public void Self_cast_buff_is_ignored() {
             var mask = CleanseAfflictionReader.Mask(new[] { Buff(AfflictionKinds.SlowedEntangled, self: true) }, AfflictionKinds.None);
             Assert.Equal(AfflictionKinds.None, mask);
@@ -309,6 +328,26 @@ namespace WrathTactics.Tests {
         public void Pin_index_39() {
             // pinned per branch: 39 on the topic branches, 44 on patched (local-fixups.sh rewrites this).
             Assert.Equal(46, (int)ConditionProperty.HasAffliction);
+        }
+
+        [Fact]
+        public void Action_index_13() {
+            // pinned per branch: RemoveCondition is 13 on the topic branches and on patched.
+            Assert.Equal(13, (int)ActionType.RemoveCondition);
+        }
+
+        [Fact]
+        public void Cleanse_kinds_survive_a_json_round_trip() {
+            var kinds = AfflictionKinds.Poison | AfflictionKinds.Curse | AfflictionKinds.SlowedEntangled;
+            var json = JsonConvert.SerializeObject(new ActionDef { Type = ActionType.RemoveCondition, CleanseKinds = kinds });
+            var back = JsonConvert.DeserializeObject<ActionDef>(json);
+            Assert.Equal(ActionType.RemoveCondition, back.Type);
+            Assert.Equal(kinds, back.CleanseKinds);
+        }
+
+        [Fact]
+        public void Legacy_action_json_has_no_cleanse_kinds() {
+            Assert.Equal(AfflictionKinds.None, JsonConvert.DeserializeObject<ActionDef>("{\"Type\":0,\"AbilityId\":\"x\"}").CleanseKinds);
         }
 
         [Fact]
