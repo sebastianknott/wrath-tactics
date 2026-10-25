@@ -71,7 +71,8 @@ namespace WrathTactics.Models {
         EnemyHDMinusPartyMedian,  // numeric — enemyEffectiveHD − median effective level of the active party (mean of the two middle levels when the count is even) — Enemy-scope only; EnemyHDMinusPartyLevel keeps the maximum
         OptionEffect,             // numeric — magnitude of the GroupOption's effect (stat penalty points, or expected lock rounds for Incapacitated); GroupOption only
         OptionSource,             // value-list — DebuffSourceKind name of the GroupOption (Spell/ClassAbility/…); =/!=; GroupOption only
-        OptionEnemiesInRadius     // numeric — enemies the GroupOption's option hits when cast at the enemy (area radius count, 1 for single/chain); GroupOption only
+        OptionEnemiesInRadius,    // numeric — enemies the GroupOption's option hits when cast at the enemy (area radius count, 1 for single/chain); GroupOption only
+        HasAffliction             // 40: value-list — AfflictionKinds name or Any; =/!=; Ally/Self scope: harmful buff/condition kinds the unit carries (WTW-30 cleanse; patched fork = 45)
     }
 
     public enum ConditionOperator {
