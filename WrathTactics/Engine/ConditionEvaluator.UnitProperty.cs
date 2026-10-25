@@ -264,6 +264,9 @@ namespace WrathTactics.Engine {
                     return EqualsBool(IsFlying(unit), condition);
                 }
 
+                case ConditionProperty.HasAffliction:
+                    return CleanseAfflictionReader.Matches(CleanseAfflictionReader.Read(unit), condition.Value, condition.Operator);
+
                 case ConditionProperty.SpellSlotsAtLevel:
                     int level = (int)threshold;
                     return TraceSlotCount("SpellSlotsAtLevel", unit, level,
@@ -522,6 +525,9 @@ namespace WrathTactics.Engine {
                     bool match = flying == wantFlying;
                     return condition.Operator == ConditionOperator.NotEqual ? !match : match;
                 }
+
+                case ConditionProperty.HasAffliction:
+                    return CleanseAfflictionReader.Matches(CleanseAfflictionReader.Read(unit), condition.Value, condition.Operator);
 
                 case ConditionProperty.Resource:
                     return EvaluateResource(condition, unit);

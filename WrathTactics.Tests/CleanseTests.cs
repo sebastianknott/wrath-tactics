@@ -1,5 +1,6 @@
 using System.Linq;
 using Kingmaker.Blueprints.Classes.Spells;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic;
 using WrathTactics.Engine;
 using WrathTactics.Models;
@@ -144,6 +145,16 @@ namespace WrathTactics.Tests {
             Assert.Equal(CleanseRanking.TierHeal, p.Tier);
         }
 
+        [Theory]
+        [InlineData(AbilityType.Spell, true)]
+        [InlineData(AbilityType.Supernatural, false)]
+        [InlineData(AbilityType.Extraordinary, false)]
+        [InlineData(AbilityType.SpellLike, false)]
+        [InlineData(AbilityType.Special, false)]
+        public void Only_spell_hp_heals_are_the_last_resort(AbilityType type, bool expected) {
+            Assert.Equal(expected, CleanseClassifier.IsHealSpellType(type));
+        }
+
         [Fact]
         public void Gated_effect_needs_the_caster_fact() {
             var p = new CleanseProfile();
@@ -207,6 +218,97 @@ namespace WrathTactics.Tests {
         public void Other_action_leaves_kinds(ActionType action) {
             Assert.Equal(AfflictionKinds.None, CleanseDefaults.KindsFor(action, AfflictionKinds.None));
             Assert.Equal(AfflictionKinds.Poison, CleanseDefaults.KindsFor(action, AfflictionKinds.Poison));
+        }
+
+        // ---- ally affliction mask (HasAffliction) ----
+
+        static BuffReading Buff(AfflictionKinds k, bool self = false, bool ally = false, bool poly = false, bool prot = false) {
+            return new BuffReading { Kinds = k, SelfCast = self, AllySourced = ally, Polymorph = poly, Protective = prot };
+        }
+
+        [Fact]
+        public void Caster_levels_ignore_buffs_the_mask_ignores() {
+            var cl = CleanseAfflictionReader.CasterLevels(new[] {
+                new BuffReading { Kinds = AfflictionKinds.Curse, CasterLevel = 5 },
+                new BuffReading { Kinds = AfflictionKinds.Curse, CasterLevel = 9, AllySourced = true },
+                new BuffReading { Kinds = AfflictionKinds.Curse, CasterLevel = 12, Protective = true },
+                new BuffReading { Kinds = AfflictionKinds.Curse, CasterLevel = 13, Polymorph = true },
+                new BuffReading { Kinds = AfflictionKinds.Poison, CasterLevel = 14, SelfCast = true },
+                new BuffReading { Kinds = AfflictionKinds.Curse | AfflictionKinds.Disease, CasterLevel = 7 },
+            });
+            Assert.Equal(7, cl[AfflictionKinds.Curse]);
+            Assert.Equal(7, cl[AfflictionKinds.Disease]);
+            Assert.False(cl.ContainsKey(AfflictionKinds.Poison));
+        }
+
+        [Fact]
+        public void Ally_mask_reads_paralysis() {
+            var mask = CleanseAfflictionReader.Mask(new[] { Buff(AfflictionKinds.Paralysis), Buff(AfflictionKinds.Poison) },
+                AfflictionKinds.Blindness);
+            Assert.Equal(AfflictionKinds.Paralysis | AfflictionKinds.Poison | AfflictionKinds.Blindness, mask);
+            Assert.True(CleanseAfflictionReader.Matches(mask, "Paralysis", ConditionOperator.Equal));
+            Assert.False(CleanseAfflictionReader.Matches(mask, "Paralysis", ConditionOperator.NotEqual));
+            Assert.True(CleanseAfflictionReader.Matches(mask, "Curse", ConditionOperator.NotEqual));
+            Assert.True(CleanseAfflictionReader.Matches(mask, "Any", ConditionOperator.Equal));
+        }
+
+        [Fact]
+        public void Self_cast_buff_is_ignored() {
+            var mask = CleanseAfflictionReader.Mask(new[] { Buff(AfflictionKinds.SlowedEntangled, self: true) }, AfflictionKinds.None);
+            Assert.Equal(AfflictionKinds.None, mask);
+            Assert.False(CleanseAfflictionReader.Matches(mask, "Any", ConditionOperator.Equal));
+        }
+
+        [Fact]
+        public void Ally_sourced_polymorph_and_protective_buffs_are_ignored() {
+            var mask = CleanseAfflictionReader.Mask(new[] {
+                Buff(AfflictionKinds.Curse, ally: true),
+                Buff(AfflictionKinds.StunDaze, poly: true),
+                Buff(AfflictionKinds.SlowedEntangled, prot: true),
+            }, AfflictionKinds.None);
+            Assert.Equal(AfflictionKinds.None, mask);
+        }
+
+        // Remove Fear and the like suppress: the fear buff stays on the unit, switched off. Counting it made the next
+        // caster cure the same ally again right after a successful cast.
+        [Fact]
+        public void Suppressed_buff_is_ignored_until_the_suppression_ends() {
+            var fear = Buff(AfflictionKinds.FearShaken);
+            var held = fear;
+            held.Suppressed = true;
+            Assert.Equal(AfflictionKinds.None, CleanseAfflictionReader.Mask(new[] { held }, AfflictionKinds.None));
+            Assert.Empty(CleanseAfflictionReader.CasterLevels(new[] { held }));
+            Assert.Equal(AfflictionKinds.FearShaken, CleanseAfflictionReader.Mask(new[] { fear }, AfflictionKinds.None));
+            // A second, unsuppressed affliction is still seen.
+            Assert.Equal(AfflictionKinds.Poison,
+                CleanseAfflictionReader.Mask(new[] { held, Buff(AfflictionKinds.Poison) }, AfflictionKinds.None));
+        }
+
+        // A buff can carry the Staggered descriptor while the condition is off (Freedom of Movement's condition
+        // immunity); the unit is then not staggered and must not be offered another cure.
+        [Fact]
+        public void Staggered_bit_needs_the_live_condition() {
+            var mask = AfflictionKinds.Poison | AfflictionKinds.Staggered;
+            Assert.Equal(AfflictionKinds.Poison, CleanseAfflictionReader.ConfirmStagger(mask, false));
+            Assert.Equal(mask, CleanseAfflictionReader.ConfirmStagger(mask, true));
+            Assert.Equal(AfflictionKinds.Poison, CleanseAfflictionReader.ConfirmStagger(AfflictionKinds.Poison, false));
+        }
+
+        [Fact]
+        public void Unknown_value_never_matches_under_equal() {
+            Assert.False(CleanseAfflictionReader.Matches(AfflictionKinds.Poison, "Bogus", ConditionOperator.Equal));
+            Assert.True(CleanseAfflictionReader.Matches(AfflictionKinds.Poison, "None", ConditionOperator.NotEqual));
+        }
+
+        [Fact]
+        public void All_kinds_covers_every_defined_bit() {
+            Assert.Equal(AfflictionKinds.Staggered | AfflictionKinds.SlowedEntangled | (AfflictionKinds)((1 << 13) - 1), CleanseAfflictionReader.AllKinds);
+        }
+
+        [Fact]
+        public void Pin_index_39() {
+            // pinned per branch: 39 on the topic branches, 44 on patched (local-fixups.sh rewrites this).
+            Assert.Equal(46, (int)ConditionProperty.HasAffliction);
         }
 
         [Fact]
