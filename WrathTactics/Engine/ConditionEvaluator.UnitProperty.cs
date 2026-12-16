@@ -256,6 +256,9 @@ namespace WrathTactics.Engine {
                     return resMatch;
                 }
 
+                case ConditionProperty.HasAffliction:
+                    return CleanseAfflictionReader.Matches(CleanseAfflictionReader.Read(unit), condition.Value, condition.Operator);
+
                 case ConditionProperty.SpellSlotsAtLevel:
                     int level = (int)threshold;
                     return TraceSlotCount("SpellSlotsAtLevel", unit, level,
@@ -498,6 +501,9 @@ namespace WrathTactics.Engine {
                 case ConditionProperty.HasEnergyResistance:
                     // Count-subject path: Value2 is the COUNT threshold, never an amount.
                     return MatchesEnergyResistance(GetEnergyResistance(unit, condition.Value), condition, useAmount: false);
+
+                case ConditionProperty.HasAffliction:
+                    return CleanseAfflictionReader.Matches(CleanseAfflictionReader.Read(unit), condition.Value, condition.Operator);
 
                 case ConditionProperty.Resource:
                     return EvaluateResource(condition, unit);
