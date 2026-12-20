@@ -265,7 +265,7 @@ namespace WrathTactics.Engine {
                 }
 
                 case ConditionProperty.HasAffliction:
-                    return CleanseAfflictionReader.Matches(CleanseAfflictionReader.Read(unit), condition.Value, condition.Operator);
+                    return CleanseAfflictionReader.Matches(CleanseAfflictionReader.Read(unit), condition.Value, condition.Operator, CurrentAction);
 
                 case ConditionProperty.SpellSlotsAtLevel:
                     int level = (int)threshold;
@@ -527,7 +527,7 @@ namespace WrathTactics.Engine {
                 }
 
                 case ConditionProperty.HasAffliction:
-                    return CleanseAfflictionReader.Matches(CleanseAfflictionReader.Read(unit), condition.Value, condition.Operator);
+                    return CleanseAfflictionReader.Matches(CleanseAfflictionReader.Read(unit), condition.Value, condition.Operator, CurrentAction);
 
                 case ConditionProperty.Resource:
                     return EvaluateResource(condition, unit);
