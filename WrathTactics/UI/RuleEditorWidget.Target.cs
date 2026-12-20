@@ -23,7 +23,7 @@ namespace WrathTactics.UI {
                     // A filter left by another type (SpecificAlly UniqueId, buff GUID) is no condition
                     // key: clear it so the picker falls back to the first key.
                     if (rule.Target.Type == TargetType.AllyWithCondition
-                        && !EnumLabels.KeysForCondition().Any(k => string.Equals(k, rule.Target.Filter, System.StringComparison.OrdinalIgnoreCase)))
+                        && !EnumLabels.KeysForHasCondition().Any(k => string.Equals(k, rule.Target.Filter, System.StringComparison.OrdinalIgnoreCase)))
                         rule.Target.Filter = "";
                     PersistEdit();
                     RebuildBody();
@@ -92,8 +92,8 @@ namespace WrathTactics.UI {
         // hand-typed one stays listed as-is until the user picks a key, so opening the panel never
         // rewrites it.
         void SetupConditionFilterPicker(GameObject row) {
-            var keys = EnumLabels.KeysForCondition();
-            var labels = EnumLabels.LabelsForCondition();
+            var keys = EnumLabels.KeysForHasCondition();
+            var labels = EnumLabels.LabelsForHasCondition();
             string filter = rule.Target.Filter ?? "";
             int idx = keys.FindIndex(k => string.Equals(k, filter, System.StringComparison.OrdinalIgnoreCase));
             if (idx < 0 && filter.Length == 0) {
