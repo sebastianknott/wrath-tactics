@@ -141,5 +141,17 @@ namespace WrathTactics.Engine {
             bool has = (mask & want) != 0;
             return op == ConditionOperator.NotEqual ? !has : has;
         }
+
+        /// <summary>
+        /// HasAffliction row as evaluated inside a rule. On a RemoveCondition rule a positive row only sees the kinds
+        /// the action cures (<see cref="ActionDef.CleanseKinds"/>): otherwise "Any" matches a Staggered-only ally,
+        /// ConditionTarget picks it, the cleanse finds nothing to cure and a curable ally is never reached.
+        /// NotEqual keeps the full mask, and rules with any other action are unaffected.
+        /// </summary>
+        internal static bool Matches(AfflictionKinds mask, string value, ConditionOperator op, ActionDef ruleAction) {
+            if (op != ConditionOperator.NotEqual && ruleAction != null && ruleAction.Type == ActionType.RemoveCondition)
+                mask &= ruleAction.CleanseKinds;
+            return Matches(mask, value, op);
+        }
     }
 }
