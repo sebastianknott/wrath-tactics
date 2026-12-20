@@ -254,6 +254,24 @@ namespace WrathTactics.Tests {
         }
 
         [Fact]
+        public void HasAffliction_on_a_cleanse_rule_only_sees_kinds_the_action_cures() {
+            var cleanse = new ActionDef { Type = ActionType.RemoveCondition, CleanseKinds = AfflictionKinds.Paralysis | AfflictionKinds.Curse };
+            // Staggered-only ally: the rule cannot cure it, so "Any" must not pick it as ConditionTarget.
+            Assert.False(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered, "Any", ConditionOperator.Equal, cleanse));
+            Assert.False(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered, "Staggered", ConditionOperator.Equal, cleanse));
+            Assert.True(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered | AfflictionKinds.Curse, "Any", ConditionOperator.Equal, cleanse));
+            // NotEqual keeps the full mask: "ally carries none of X" must not turn true because the action ignores X.
+            Assert.False(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered, "Any", ConditionOperator.NotEqual, cleanse));
+        }
+
+        [Fact]
+        public void HasAffliction_outside_a_cleanse_rule_is_unchanged() {
+            var cast = new ActionDef { Type = ActionType.CastSpell, CleanseKinds = AfflictionKinds.Curse };
+            Assert.True(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered, "Any", ConditionOperator.Equal, cast));
+            Assert.True(CleanseAfflictionReader.Matches(AfflictionKinds.Staggered, "Any", ConditionOperator.Equal, null));
+        }
+
+        [Fact]
         public void Self_cast_buff_is_ignored() {
             var mask = CleanseAfflictionReader.Mask(new[] { Buff(AfflictionKinds.SlowedEntangled, self: true) }, AfflictionKinds.None);
             Assert.Equal(AfflictionKinds.None, mask);
