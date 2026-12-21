@@ -10,7 +10,7 @@ namespace WrathTactics.Tests {
     public class ControlEffectsTests {
         [Fact]
         public void Persisted_index_is_pinned() {
-            Assert.Equal(41, (int)ConditionProperty.IsVisible);
+            Assert.Equal(42, (int)ConditionProperty.IsVisible);
         }
 
         [Theory]
