@@ -21,6 +21,9 @@ namespace WrathTactics.Engine {
         public bool SelfCast;
         /// <summary>Cast by a friendly unit (buff from a party member, not an attack).</summary>
         public bool AllySourced;
+        /// <summary>Held off by another buff (Remove Fear, Unbreakable Heart, Major Ameliorating): the game keeps
+        /// the fact on the unit but switches it off, so there is nothing to cure while the suppression lasts.</summary>
+        public bool Suppressed;
         /// <summary>Casting level of the buff (the level a dispel check is rolled against).</summary>
         public int CasterLevel;
     }
@@ -28,7 +31,7 @@ namespace WrathTactics.Engine {
     /// <summary>
     /// Which harmful afflictions an ally currently carries (WTW-30 cleanse): a pure mask over its buffs and unit
     /// conditions, with the exclusions CleanseTable does not apply (Polymorph, self-cast buffs, ally-sourced
-    /// buffs, protective buffs such as Freedom of Movement). Exact descriptor/condition members only.
+    /// buffs, suppressed buffs, protective buffs such as Freedom of Movement). Exact descriptor/condition members only.
     /// </summary>
     internal static class CleanseAfflictionReader {
         /// <summary>Pure core: union of the harmful kinds of the counted buffs plus the condition kinds.</summary>
@@ -52,7 +55,7 @@ namespace WrathTactics.Engine {
         }
 
         internal static bool Counts(BuffReading b) {
-            return !b.Polymorph && !b.Protective && !b.SelfCast && !b.AllySourced;
+            return !b.Polymorph && !b.Protective && !b.SelfCast && !b.AllySourced && !b.Suppressed;
         }
 
         // Unit conditions that map to a harmful kind, computed once.
@@ -102,6 +105,7 @@ namespace WrathTactics.Engine {
                     Protective = IsProtective(bp),
                     SelfCast = caster != null && caster == unit,
                     AllySourced = caster != null && caster != unit && !caster.IsPlayersEnemy,
+                    Suppressed = buff.IsSuppressed,
                     CasterLevel = buff.Context?.Params?.CasterLevel ?? 0,
                 });
             }

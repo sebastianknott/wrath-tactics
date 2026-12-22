@@ -288,6 +288,21 @@ namespace WrathTactics.Tests {
             Assert.Equal(AfflictionKinds.None, mask);
         }
 
+        // Remove Fear and the like suppress: the fear buff stays on the unit, switched off. Counting it made the next
+        // caster cure the same ally again right after a successful cast.
+        [Fact]
+        public void Suppressed_buff_is_ignored_until_the_suppression_ends() {
+            var fear = Buff(AfflictionKinds.FearShaken);
+            var held = fear;
+            held.Suppressed = true;
+            Assert.Equal(AfflictionKinds.None, CleanseAfflictionReader.Mask(new[] { held }, AfflictionKinds.None));
+            Assert.Empty(CleanseAfflictionReader.CasterLevels(new[] { held }));
+            Assert.Equal(AfflictionKinds.FearShaken, CleanseAfflictionReader.Mask(new[] { fear }, AfflictionKinds.None));
+            // A second, unsuppressed affliction is still seen.
+            Assert.Equal(AfflictionKinds.Poison,
+                CleanseAfflictionReader.Mask(new[] { held, Buff(AfflictionKinds.Poison) }, AfflictionKinds.None));
+        }
+
         // A buff can carry the Staggered descriptor while the condition is off (Freedom of Movement's condition
         // immunity); the unit is then not staggered and must not be offered another cure.
         [Fact]
