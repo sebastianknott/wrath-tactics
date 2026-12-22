@@ -259,7 +259,8 @@ namespace WrathTactics.UI {
                         || condition.Property == ConditionProperty.AbilityDamage
                         || condition.Property == ConditionProperty.NegativeLevels
                         || condition.Property == ConditionProperty.WieldsRangedWeapon
-                        || condition.Property == ConditionProperty.IsFlying;
+                        || condition.Property == ConditionProperty.IsFlying
+                        || condition.Property == ConditionProperty.IsVisible;
                     condition.Operator = ConditionOperator.Equal;
                     if (isBool) {
                         var yesNo = new List<string> { "bool.yes".i18n(), "bool.no".i18n() };
@@ -307,7 +308,8 @@ namespace WrathTactics.UI {
                     || condition.Property == ConditionProperty.AbilityDamage
                     || condition.Property == ConditionProperty.NegativeLevels
                     || condition.Property == ConditionProperty.WieldsRangedWeapon
-                    || condition.Property == ConditionProperty.IsFlying;
+                    || condition.Property == ConditionProperty.IsFlying
+                    || condition.Property == ConditionProperty.IsVisible;
                 bool needsOperator = !usesEqOp && !isBoolProperty;
 
                 // Operator popup selector
@@ -346,8 +348,8 @@ namespace WrathTactics.UI {
                         onChanged?.Invoke();
                     });
                 } else if (isHasCondition) {
-                    var condKeys = EnumLabels.KeysForCondition();
-                    var condLabels = EnumLabels.LabelsForCondition();
+                    var condKeys = EnumLabels.KeysForHasCondition();
+                    var condLabels = EnumLabels.LabelsForHasCondition();
                     int condIdx = condKeys.IndexOf(condition.Value);
                     if (condIdx < 0) { condIdx = 0; condition.Value = condKeys[0]; }
                     PopupSelector.CreateInRow(root, "CondValue", 0.43f, condLabels, condIdx, v => {
@@ -533,7 +535,7 @@ namespace WrathTactics.UI {
             switch (property) {
                 case ConditionProperty.CreatureType: return EnumLabels.KeysForCreatureType();
                 case ConditionProperty.Alignment:    return EnumLabels.KeysForAlignment();
-                case ConditionProperty.HasCondition: return EnumLabels.KeysForCondition();
+                case ConditionProperty.HasCondition: return EnumLabels.KeysForHasCondition();
                 case ConditionProperty.HasDescriptorEffect: return EnumLabels.KeysForDescriptorEffect();
                 case ConditionProperty.ImmuneToEnergy:      return EnumLabels.KeysForEnergy();
                 case ConditionProperty.HasEnergyResistance: return EnumLabels.KeysForEnergy();
@@ -562,7 +564,7 @@ namespace WrathTactics.UI {
             switch (property) {
                 case ConditionProperty.CreatureType: return EnumLabels.LabelsForCreatureType();
                 case ConditionProperty.Alignment:    return EnumLabels.LabelsForAlignment();
-                case ConditionProperty.HasCondition: return EnumLabels.LabelsForCondition();
+                case ConditionProperty.HasCondition: return EnumLabels.LabelsForHasCondition();
                 case ConditionProperty.HasDescriptorEffect: return EnumLabels.LabelsForDescriptorEffect();
                 case ConditionProperty.ImmuneToEnergy:      return EnumLabels.LabelsForEnergy();
                 case ConditionProperty.HasEnergyResistance: return EnumLabels.LabelsForEnergy();
@@ -799,6 +801,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.WieldsRangedWeapon,
                         ConditionProperty.IsFlying,
                         ConditionProperty.IsFlanked,
+                        ConditionProperty.IsVisible,
                         ConditionProperty.AdjacentEnemyCount
                     };
                 case ConditionSubject.EnemyCount:
@@ -823,6 +826,7 @@ namespace WrathTactics.UI {
                         ConditionProperty.WieldsRangedWeapon,
                         ConditionProperty.IsFlying,
                         ConditionProperty.IsFlanked,
+                        ConditionProperty.IsVisible,
                         ConditionProperty.AdjacentEnemyCount
                     };
                 case ConditionSubject.Combat:
