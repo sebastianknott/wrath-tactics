@@ -160,6 +160,12 @@ namespace WrathTactics.UI {
 
                     var (rowObj, _) = UIHelpers.Create($"CondRow_G{gi}_C{ci}", bodyContainer.transform);
                     var widget = rowObj.AddComponent<ConditionRowWidget>();
+                    // The first GroupOption row of the group owns the effect-group picker; later ones follow it.
+                    Condition groupSource = null;
+                    if (condition.Subject == ConditionSubject.GroupOption) {
+                        var first = group.Conditions.First(c => c.Subject == ConditionSubject.GroupOption);
+                        if (!ReferenceEquals(first, condition)) groupSource = first;
+                    }
                     // Save only, no list rebuild. A text field reports onEndEdit on focus loss, i.e. on
                     // the mouse-down of the next click; rebuilding the cards there destroyed the control
                     // under the cursor before mouse-up and swallowed that click (Nexus report 2026-12-22).
@@ -168,8 +174,16 @@ namespace WrathTactics.UI {
                         () => PersistEdit(),
                         () => {
                             group.Conditions.RemoveAt(capturedCi);
+                            ConditionRowWidget.EnsureGroupOnFirstOptionRow(group);
                             if (group.Conditions.Count == 0)
                                 rule.ConditionGroups.RemoveAt(capturedGi);
+                            PersistEdit();
+                            RebuildBody();
+                        }, groupSource,
+                        // Subject or effect group of an option row changed: its sibling rows show that group
+                        // and may gain or lose the picker. Only dropdowns trigger this, never a text field.
+                        () => {
+                            ConditionRowWidget.EnsureGroupOnFirstOptionRow(group);
                             PersistEdit();
                             RebuildBody();
                         });
