@@ -66,7 +66,8 @@ namespace WrathTactics.Models {
         IsDowned,                 // Yes/No — felled in combat but not finally dead (LifeState==Dead && !IsFinallyDead; red portrait, auto-revives after combat); Unconscious/Death's Door not counted. IsDead stays IsFinallyDead.
         ImmuneToCondition,        // Value = HasCondition key (Prone/Stunned/…) — UnitState.HasConditionImmunity, the engine's own knockdown gate (UnitHelper.CanBeKnockedOff); =/!=
         IsFlying,                 // Yes/No — UnitState.Features.Flying (Airborne subtype, wings, Ghost Wind); flyers are immune to Ground-descriptor spells (Grease, Web, Spike Growth) without a Prone immunity
-        SpellResistMargin         // numeric — caster level + penetration bonuses − target spell resistance for the rule's own [Then] spell; Enemy-scope; +99 = no SR check / no SR, −99 = immune
+        SpellResistMargin,        // numeric — caster level + penetration bonuses − target spell resistance for the rule's own [Then] spell; Enemy-scope; +99 = no SR check / no SR, −99 = immune
+        IsVisible                 // Yes/No — unit.IsVisibleForPlayer (not in fog of war, view visible, in game): false for invisible/hidden enemies the party cannot see; Enemy-scope + EnemyCount
     }
 
     public enum ConditionOperator {
