@@ -62,15 +62,18 @@ namespace WrathTactics.UI {
                 subject = names.Unit(c.Value2);
             else if (c.Subject == ConditionSubject.AllyCount || c.Subject == ConditionSubject.EnemyCount)
                 subject = $"{subject} {Op(c.CountOperator)} {(string.IsNullOrEmpty(c.Value2) ? "1" : c.Value2)}";
+            // Only the first option row of a group stores the effect group; the others follow it.
+            else if (c.Subject == ConditionSubject.GroupOption && !string.IsNullOrEmpty(c.Value2))
+                subject = $"{subject} ({Keyed("debuffgroup", c.Value2)})";
             // French and Chinese labels bring their own spacing around the colon; ": " reads fine in all five.
             return $"{subject}: {DescribeProperty(c, names)}";
         }
 
         static string DescribeProperty(Condition c, Names names) {
             string label = EnumLabels.For(c.Property);
-            // On these subjects Value2 is the count or the named ally, never a pin or an amount.
+            // On these subjects Value2 is the count, the named ally or the effect group, never a pin or an amount.
             string extra = c.Subject == ConditionSubject.AllyCount || c.Subject == ConditionSubject.EnemyCount
-                || c.Subject == ConditionSubject.AllyByName ? "" : c.Value2 ?? "";
+                || c.Subject == ConditionSubject.AllyByName || c.Subject == ConditionSubject.GroupOption ? "" : c.Value2 ?? "";
             string pin = extra == "" ? "" : $" ({names.Unit(extra)})";
             string Eq(string value) => $"{label} {(c.Operator == ConditionOperator.NotEqual ? "!=" : "=")} {value}";
             switch (c.Property) {
@@ -80,6 +83,7 @@ namespace WrathTactics.UI {
                 case ConditionProperty.CreatureType:        return Eq(Keyed("creature_type", c.Value));
                 case ConditionProperty.Alignment:           return Eq(Keyed("alignment", c.Value));
                 case ConditionProperty.HasDescriptorEffect: return Eq(Keyed("descriptor", c.Value));
+                case ConditionProperty.OptionSource:        return Eq(Keyed("debuffsource", c.Value));
                 case ConditionProperty.ImmuneToEnergy:      return Eq(Keyed("energy", c.Value));
                 case ConditionProperty.WithinRange:
                     return $"{label} {Op(c.Operator)} "
@@ -130,6 +134,8 @@ namespace WrathTactics.UI {
                     return With(label, $"{names.Ability(a.AbilityId)} ({EnumLabels.For(a.ToggleMode)})");
                 case ActionType.Heal:
                     return a.HealMode == HealMode.Any ? label : With(label, EnumLabels.For(a.HealMode));
+                case ActionType.CastDebuffGroup:
+                    return a.DebuffGroup == DebuffGroup.None ? label : With(label, EnumLabels.For(a.DebuffGroup));
                 case ActionType.ThrowSplash:
                     return a.SplashMode == ThrowSplashMode.Any ? label : With(label, EnumLabels.For(a.SplashMode));
                 case ActionType.SwitchWeaponSet:
