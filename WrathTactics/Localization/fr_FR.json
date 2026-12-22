@@ -476,6 +476,8 @@
   "help.action.Heal": "Choisit tout seul un sort, une capacité, un parchemin ou une potion de soin adapté.",
   "help.action.DoNothing": "Ne donne aucun nouvel ordre, et les règles situées en dessous ne sont pas vérifiées. Utile pour retenir un personnage.",
   "help.action.ThrowSplash": "Lance une arme à aspersion de l'inventaire, comme un feu grégeois. Efficace contre les nuées.",
+  "help.property.HasAffliction": "Subit un effet néfaste de ce type, comme un poison, une malédiction ou une paralysie. Vos propres effets et ceux des alliés ne comptent pas. Va avec l'action Retirer un état.",
+  "help.action.RemoveCondition": "Soigne les afflictions cochées d'un allié avec le meilleur remède disponible : sorts, capacités, baguettes, ou potions pour le personnage lui-même. Les parchemins ne sont jamais utilisés.",
   "help.subject.GroupOption": "Cherche un ennemi auquel convient l'un de vos affaiblissements du groupe choisi. Toutes les lignes de ce type dans un groupe doivent valoir pour le même affaiblissement. L'action Lancer une option d'état le lance ensuite.",
   "help.property.OptionEffect": "Force de l'affaiblissement sur une seule cible, en points de malus. Pour la neutralisation, c'est le nombre de rounds attendu.",
   "help.property.OptionSource": "D'où vient l'affaiblissement, par exemple un sort ou un parchemin. Utilisez != pour exclure une source.",
