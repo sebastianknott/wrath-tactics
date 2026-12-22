@@ -84,6 +84,7 @@ namespace WrathTactics.UI {
                 case ConditionProperty.Alignment:           return Eq(Keyed("alignment", c.Value));
                 case ConditionProperty.HasDescriptorEffect: return Eq(Keyed("descriptor", c.Value));
                 case ConditionProperty.OptionSource:        return Eq(Keyed("debuffsource", c.Value));
+                case ConditionProperty.HasAffliction:       return Eq(Keyed("affliction", c.Value));
                 case ConditionProperty.ImmuneToEnergy:      return Eq(Keyed("energy", c.Value));
                 case ConditionProperty.WithinRange:
                     return $"{label} {Op(c.Operator)} "

@@ -472,6 +472,8 @@
   "help.action.Heal": "Picks a suitable healing spell, ability, scroll or potion by itself.",
   "help.action.DoNothing": "Issues no new command, and the rules below this one are not checked. Useful to hold a character back.",
   "help.action.ThrowSplash": "Throws a splash weapon from the inventory, such as Alchemist's Fire. Good against swarms.",
+  "help.property.HasAffliction": "Suffers from a harmful effect of this kind, such as poison, a curse or paralysis. Your own effects and those of allies don't count. Goes with the action Remove condition.",
+  "help.action.RemoveCondition": "Cures the ticked afflictions on an ally with the best remedy that is ready: spells, abilities, wands, or potions for the character itself. Scrolls are never used.",
   "help.subject.GroupOption": "Looks for an enemy that one of your debuffs from the chosen group fits. All rows of this kind in a group must hold for the same debuff. The action Cast condition option then casts it.",
   "help.property.OptionEffect": "How strong the debuff is on one target, in penalty points. For Incapacitated it is the expected number of rounds.",
   "help.property.OptionSource": "Where the debuff comes from, such as a spell or a scroll. Use != to rule a source out.",

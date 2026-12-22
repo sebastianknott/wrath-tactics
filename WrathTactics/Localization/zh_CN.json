@@ -472,6 +472,8 @@
   "help.action.Heal": "自动选择合适的治疗法术、能力、卷轴或药水。",
   "help.action.DoNothing": "不下达新指令, 且不再检查其下方的规则。可用于让角色按兵不动。",
   "help.action.ThrowSplash": "投掷物品栏中的溅射武器, 例如炼金火。对集群有效。",
+  "help.property.HasAffliction": "受到该类型有害效果的影响, 例如中毒、诅咒或麻痹。自身和盟友施加的效果不计算在内。与动作“解除状态”搭配使用。",
+  "help.action.RemoveCondition": "用当前可用的最佳手段治疗盟友身上勾选的不良状态: 法术、能力、魔杖, 或仅对自身使用的药水。绝不使用卷轴。",
   "help.subject.GroupOption": "寻找适合使用所选组中某个减益的敌人。同一条件组中的所有此类行必须对同一个减益成立。随后由动作“施放状态选项”施放。",
   "help.property.OptionEffect": "减益对单个目标的强度, 以减值点数计。对于失能类效果, 则为预计持续轮数。",
   "help.property.OptionSource": "减益的来源, 例如法术或卷轴。用 != 可排除某个来源。",
