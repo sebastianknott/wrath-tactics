@@ -169,6 +169,14 @@ namespace WrathTactics.Engine {
                 return;
             }
 
+            // A dominated or otherwise turned companion (Infectious Rage) fights the party while staying
+            // in PartyAndPets: without this gate the companion's rules keep running with the sides swapped
+            // (1.33.0 log: a dominated Sosiel attacked himself via EnemyNearest).
+            if (ControlEffects.IsUnderForeignControl(unit)) {
+                Log.Engine.Trace($"  Skip {unit.CharacterName}: dominated or turned (rules suspended)");
+                return;
+            }
+
             var globalRules = config.GlobalRules;
             var charRules = config.GetRulesForCharacter(unit.UniqueId);
 
