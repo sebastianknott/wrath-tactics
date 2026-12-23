@@ -72,6 +72,17 @@ namespace WrathTactics.Tests {
                 Cond(ConditionSubject.Enemy, ConditionProperty.IsVisible, ConditionOperator.Equal, "false"), Names));
 
         [Fact]
+        public void Debuff_option_rows_name_group_and_source() {
+            Assert.Equal("Debuff option of group (Armor class): Option source != Scroll", RuleSummary.DescribeCondition(
+                Cond(ConditionSubject.GroupOption, ConditionProperty.OptionSource, ConditionOperator.NotEqual, "Scroll", "ArmorClass"), Names));
+            Assert.Equal("Debuff option of group: Option effect >= 4", RuleSummary.DescribeCondition(
+                Cond(ConditionSubject.GroupOption, ConditionProperty.OptionEffect, ConditionOperator.GreaterOrEqual, "4"), Names));
+            var rule = Rule(ActionType.CastDebuffGroup, TargetType.ConditionTarget);
+            rule.Action.DebuffGroup = DebuffGroup.Speed;
+            Assert.Equal("If always then Cast debuff (group): Speed on Condition target", RuleSummary.Describe(rule, Names, 2));
+        }
+
+        [Fact]
         public void A_count_is_not_mistaken_for_an_ally_or_an_amount() {
             Assert.Equal("Enemy count >= 3: Hit margin (AB – AC) >= -10", RuleSummary.DescribeCondition(
                 Cond(ConditionSubject.EnemyCount, ConditionProperty.ABMinusAC, ConditionOperator.GreaterOrEqual, "-10", "3"), Names));
