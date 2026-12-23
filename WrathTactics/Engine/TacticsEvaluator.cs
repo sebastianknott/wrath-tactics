@@ -169,6 +169,14 @@ namespace WrathTactics.Engine {
                 return;
             }
 
+            // A dominated companion fights for the enemy (ChangeFaction ToCaster) while staying in
+            // PartyAndPets: without this gate the companion's rules keep running with the sides swapped
+            // (1.33.0 log: a dominated Sosiel attacked himself via EnemyNearest).
+            if (ControlEffects.IsDominated(unit)) {
+                Log.Engine.Trace($"  Skip {unit.CharacterName}: dominated (rules suspended)");
+                return;
+            }
+
             var globalRules = config.GlobalRules;
             var charRules = config.GetRulesForCharacter(unit.UniqueId);
 
