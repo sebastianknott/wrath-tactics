@@ -83,6 +83,11 @@ namespace WrathTactics.Tests {
         }
 
         [Fact]
+        public void Has_affliction_uses_the_kind_label() =>
+            Assert.Equal("Ally: Has affliction = Stunned / dazed", RuleSummary.DescribeCondition(
+                Cond(ConditionSubject.Ally, ConditionProperty.HasAffliction, ConditionOperator.Equal, "StunDaze"), Names));
+
+        [Fact]
         public void A_count_is_not_mistaken_for_an_ally_or_an_amount() {
             Assert.Equal("Enemy count >= 3: Hit margin (AB – AC) >= -10", RuleSummary.DescribeCondition(
                 Cond(ConditionSubject.EnemyCount, ConditionProperty.ABMinusAC, ConditionOperator.GreaterOrEqual, "-10", "3"), Names));
