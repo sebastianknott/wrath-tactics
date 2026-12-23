@@ -321,7 +321,7 @@ namespace WrathTactics.Engine {
             return Game.Instance.State.Units
                 .Where(u => u.IsInGame
                     && u.HPLeft > 0
-                    && u.IsPlayersEnemy
+                    && ControlEffects.IsOpponent(u)
                     && u.IsInCombat);
         }
     }
