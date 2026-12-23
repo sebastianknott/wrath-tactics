@@ -19,6 +19,8 @@ concurrency: nexus-glossary
 
 jobs:
   update-glossary:
+    # Fork guard: only the original repository updates its Nexus page.
+    if: github.repository == 'Gh05d/wrath-tactics'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
